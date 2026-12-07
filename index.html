@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <title>InvestTrack — накопления и инвестиции</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -68,14 +69,21 @@ const ym=d=>d.slice(0,7);
 const nm=m=>{let[y,x]=m.split('-').map(Number);x++;if(x>12){x=1;y++}return y+'-'+String(x).padStart(2,'0')};
 const pm=m=>{let[y,x]=m.split('-').map(Number);x--;if(x<1){x=12;y--}return y+'-'+String(x).padStart(2,'0')};
 function seed(){const p=[{id:'p1',name:'Даниял',role:'owner'},{id:'p2',name:'Дидар',role:'member'}];
-return{name:'Мой портфель',user:'Даниял',cur:'KZT',start:'2025-01-01',goal:2000000,theme:'auto',notif:true,pin:'',me:'p1',
-invVals:{},rate:10,accr:true,lastAcc:null,people:p,
-ops:[{id:uid(),t:'bank',type:'in',sub:'Банк',amount:655000,cur:'KZT',date:'2026-12-07',comment:'Начальная сумма',p:'p1',init:1}],
-recur:[{id:'r1',t:'inv',sub:'От папы',amount:20000,cur:'KZT',day:1,start:'2026-12-08',p:'p1',last:null}],
+const B='Инвестиция у папы',o=(type,amount,date,comment,init)=>({id:uid(),t:'bank',type,sub:B,amount,cur:'KZT',date,comment,p:'p1',init});
+return{name:'Мой портфель',user:'Даниял',cur:'KZT',start:'2025-03-08',goal:2000000,theme:'auto',notif:true,pin:'',me:'p1',
+invVals:{},rate:10,accr:false,lastAcc:null,people:p,
+ops:[o('in',510000,'2025-03-08','Начальная сумма у папы',1),o('in',100000,'2025-03-09','Дал папе'),
+o('in',20000,'2025-04-01','Ежемесячно'),o('in',20000,'2025-05-01','Ежемесячно'),o('in',20000,'2025-06-01','Ежемесячно'),
+o('out',80000,'2025-08-21','Снял'),o('in',20000,'2025-10-22','Пополнение'),o('out',44000,'2025-10-25','Подарок маме'),
+o('in',20000,'2025-10-28','Ежемесячно'),o('in',20000,'2025-11-01','Ежемесячно'),o('in',20000,'2025-12-01','Ежемесячно'),
+o('in',20000,'2026-01-01','Ежемесячно'),o('in',20000,'2026-02-01','Ежемесячно'),o('out',30000,'2026-03-06','Снял'),
+o('in',20000,'2026-03-07','Ежемесячно'),o('in',20000,'2026-04-08','Ежемесячно'),
+o('out',21000,'2026-12-07','Корректировка: сейчас 655 000 ₸')],
+recur:[{id:'r1',t:'bank',sub:B,amount:20000,cur:'KZT',day:1,start:'2026-12-08',p:'p1',last:null}],
 goals:[]}}
-let S;try{S=JSON.parse(localStorage.getItem('it3'))}catch(e){}
+let S;try{S=JSON.parse(localStorage.getItem('it4'))}catch(e){}
 S=S||seed();
-const save=()=>{try{localStorage.setItem('it3',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('it4',JSON.stringify(S))}catch(e){}};
 let tab='home',range=0,hf='all',who='all',locked=!!S.pin;
 const sgn=o=>o.type==='out'?-1:1;
 const base=o=>sgn(o)*o.amount*R[o.cur||'KZT']/R[S.cur];
