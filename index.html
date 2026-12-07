@@ -68,6 +68,13 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ym=d=>d.slice(0,7);
 const nm=m=>{let[y,x]=m.split('-').map(Number);x++;if(x>12){x=1;y++}return y+'-'+String(x).padStart(2,'0')};
 const pm=m=>{let[y,x]=m.split('-').map(Number);x--;if(x<1){x=12;y--}return y+'-'+String(x).padStart(2,'0')};
+// Дидар: история из тетради (инвестиция у папы)
+function didarData(pid){const B='Инвестиция у папы',o=(amount,date,comment,init)=>({id:uid(),t:'inv',type:'in',sub:B,amount,cur:'KZT',date,comment,p:pid,init});
+ const ops=[o(180000,'2025-03-09','Дал папе',1)];
+ ['2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08'].forEach(m=>ops.push(o(15000,m+'-01','1 ай өтті, 15 000 ₸ келді')));
+ return{ops,recur:{id:'r2',t:'inv',sub:B,amount:15000,cur:'KZT',day:1,start:'2026-12-08',p:pid,last:null}}}
+function addDidar(){let d=S.people.find(p=>p.name==='Дидар');if(!d){d={id:uid(),name:'Дидар',role:'member'};S.people.push(d)}
+ if(!S.ops.some(o=>o.p===d.id&&o.comment==='Дал папе')){const x=didarData(d.id);S.ops.push(...x.ops);if(!S.recur.some(r=>r.id==='r2'))S.recur.push(x.recur)}}
 function seed(){const p=[{id:'p1',name:'Даниял',role:'owner'},{id:'p2',name:'Дидар',role:'member'}];
 const B='Инвестиция у папы',o=(type,amount,date,comment,init)=>({id:uid(),t:'bank',type,sub:B,amount,cur:'KZT',date,comment,p:'p1',init});
 return{name:'Мой портфель',user:'Даниял',cur:'KZT',start:'2025-03-08',goal:2000000,theme:'auto',notif:true,pin:'',me:'p1',
@@ -112,7 +119,7 @@ const stats=()=>{const bank=sum(o=>o.t==='bank'),inv=sum(o=>o.t==='inv');
 function migrate(){
  if(!S.invVals){S.invVals={};if(S.invVal!=null){const t=S.people.reduce((a,p)=>a+pInv(p.id),0);
   S.people.forEach(p=>{const v=pInv(p.id);if(v>0&&t)S.invVals[p.id]=S.invVal*v/t})}delete S.invVal}
- if(!S.recur)S.recur=[];if(S.rate==null)S.rate=10;if(S.accr==null)S.accr=true;if(S.lastAcc===undefined)S.lastAcc=null;
+ if(!S.recur)S.recur=[];if((S.ver||0)<5){addDidar();S.ver=5}if(S.rate==null)S.rate=10;if(S.accr==null)S.accr=true;if(S.lastAcc===undefined)S.lastAcc=null;
  if(who!=='all'&&!S.people.some(p=>p.id===who))who='all';
 }
 const pad=n=>String(n).padStart(2,'0');
@@ -166,10 +173,10 @@ const A={
  goal(d){goalForm(S.goals.find(g=>g.id===d.id))},
  renbank(d){form('Название банка',[{k:'n',l:'Название',v:d.v}],x=>{S.ops.forEach(o=>{if(o.t==='bank'&&o.sub===d.v)o.sub=x.n})})},
  settings(){settingsForm()},
- reset(){if(confirm('Вернуть начальные данные и стереть всё остальное?')){S=seed();locked=false;who='all';tick()}render();save()},
+ reset(){if(confirm('Вернуть начальные данные и стереть всё остальное?')){S=seed();locked=false;who='all';migrate();tick()}render();save()},
  backup(){const m=document.getElementById('modal');m.innerHTML=`<form><h3>Резервная копия</h3><label>Скопируйте текст, чтобы сохранить. Вставьте сюда ранее сохранённую копию и нажмите «Восстановить».</label><textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="acts"><button type="button" class="btn" id="rs">Восстановить</button><button type="button" class="btn g" data-a="close">Закрыть</button></div></form>`;m.classList.add('on');
   m.querySelector('#rs').onclick=()=>{try{const x=JSON.parse(m.querySelector('#bk').value);if(!x.ops||!x.people)throw 0;S=x;migrate();tick();save();m.classList.remove('on');render()}catch(e){alert('Не удалось прочитать копию')}}},
- delacc(){if(confirm('Удалить все данные? Это нельзя отменить.')){S={...seed(),ops:[],goals:[],recur:[],invVals:{},lastAcc:null,people:[{id:'p1',name:S.user,role:'owner'}],me:'p1',pin:''};who='all';save();tab='home';render()}}
+ delacc(){if(confirm('Удалить все данные? Это нельзя отменить.')){S={...seed(),ops:[],goals:[],recur:[],ver:5,invVals:{},lastAcc:null,people:[{id:'p1',name:S.user,role:'owner'}],me:'p1',pin:''};who='all';save();tab='home';render()}}
 };
 function opForm(o,type='in',t='bank'){
  if(!canAdd())return alert('У наблюдателя нет прав на изменение');
