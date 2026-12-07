@@ -67,16 +67,15 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ym=d=>d.slice(0,7);
 const nm=m=>{let[y,x]=m.split('-').map(Number);x++;if(x>12){x=1;y++}return y+'-'+String(x).padStart(2,'0')};
 const pm=m=>{let[y,x]=m.split('-').map(Number);x--;if(x<1){x=12;y--}return y+'-'+String(x).padStart(2,'0')};
-function seed(){const p=[{id:'p1',name:'Даниял',role:'owner'},{id:'p2',name:'Али',role:'member'},{id:'p3',name:'Тимур',role:'member'}];
-const o=(t,type,sub,amount,date,comment,p,init)=>({id:uid(),t,type,sub,amount,cur:'KZT',date,comment,p,init});
-return{name:'Мой портфель',user:'Даниял',cur:'KZT',start:'2025-09-01',goal:2000000,theme:'auto',notif:true,pin:'',me:'p1',
-invVals:{p1:130000,p2:195000,p3:325000},rate:10,accr:true,lastAcc:null,people:p,
-ops:[o('bank','in','Kaspi',100000,'2025-09-01','Начальная сумма','p1',1),o('bank','in','Kaspi',400000,'2025-10-15','Пополнение','p1'),o('bank','in','Halyk',350000,'2025-12-10','Пополнение','p2'),o('bank','out','Kaspi',50000,'2026-02-03','Покупка','p1'),
-o('inv','in','Apple',100000,'2026-01-10','Акции','p1'),o('inv','in','S&P 500 ETF',250000,'2026-03-02','ETF','p3'),o('inv','in','Другие',150000,'2026-05-20','Облигации','p2'),o('bank','in','Kaspi',50000,'2026-09-30','Пополнение','p1')],
-recur:[],goals:[{id:uid(),e:'🏎️',name:'Новая машина',target:10000000,cur:3500000},{id:uid(),e:'💰',name:'Финансовая подушка',target:1000000,cur:400000}]}}
-let S;try{S=JSON.parse(localStorage.getItem('it2'))}catch(e){}
+function seed(){const p=[{id:'p1',name:'Даниял',role:'owner'},{id:'p2',name:'Дидар',role:'member'}];
+return{name:'Мой портфель',user:'Даниял',cur:'KZT',start:'2025-01-01',goal:2000000,theme:'auto',notif:true,pin:'',me:'p1',
+invVals:{},rate:10,accr:true,lastAcc:null,people:p,
+ops:[{id:uid(),t:'bank',type:'in',sub:'Банк',amount:655000,cur:'KZT',date:'2026-12-07',comment:'Начальная сумма',p:'p1',init:1}],
+recur:[{id:'r1',t:'inv',sub:'От папы',amount:20000,cur:'KZT',day:1,start:'2026-12-08',p:'p1',last:null}],
+goals:[]}}
+let S;try{S=JSON.parse(localStorage.getItem('it3'))}catch(e){}
 S=S||seed();
-const save=()=>{try{localStorage.setItem('it2',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('it3',JSON.stringify(S))}catch(e){}};
 let tab='home',range=0,hf='all',who='all',locked=!!S.pin;
 const sgn=o=>o.type==='out'?-1:1;
 const base=o=>sgn(o)*o.amount*R[o.cur||'KZT']/R[S.cur];
@@ -158,7 +157,7 @@ const A={
  goal(d){goalForm(S.goals.find(g=>g.id===d.id))},
  renbank(d){form('Название банка',[{k:'n',l:'Название',v:d.v}],x=>{S.ops.forEach(o=>{if(o.t==='bank'&&o.sub===d.v)o.sub=x.n})})},
  settings(){settingsForm()},
- reset(){if(confirm('Вернуть демо-данные и стереть всё остальное?')){S=seed();locked=false;who='all';tick()}render();save()},
+ reset(){if(confirm('Вернуть начальные данные и стереть всё остальное?')){S=seed();locked=false;who='all';tick()}render();save()},
  backup(){const m=document.getElementById('modal');m.innerHTML=`<form><h3>Резервная копия</h3><label>Скопируйте текст, чтобы сохранить. Вставьте сюда ранее сохранённую копию и нажмите «Восстановить».</label><textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="acts"><button type="button" class="btn" id="rs">Восстановить</button><button type="button" class="btn g" data-a="close">Закрыть</button></div></form>`;m.classList.add('on');
   m.querySelector('#rs').onclick=()=>{try{const x=JSON.parse(m.querySelector('#bk').value);if(!x.ops||!x.people)throw 0;S=x;migrate();tick();save();m.classList.remove('on');render()}catch(e){alert('Не удалось прочитать копию')}}},
  delacc(){if(confirm('Удалить все данные? Это нельзя отменить.')){S={...seed(),ops:[],goals:[],recur:[],invVals:{},lastAcc:null,people:[{id:'p1',name:S.user,role:'owner'}],me:'p1',pin:''};who='all';save();tab='home';render()}}
@@ -269,7 +268,7 @@ stats(){const s=stats(),ini=sum(o=>o.init),inn=sum(o=>!o.init&&!o.auto&&o.type==
  <div class="card"><h3>Доля участников</h3>${S.people.map(p=>sh(p.name,pCap(p.id),tot)).join('')}</div>`},
 settings(){return`<div class="card"><div class="row"><span>Пользователь</span><b>${esc(S.user)} · ${ROLE[me().role]}</b></div><div class="row"><span>Валюта</span><b>${S.cur}</b></div><div class="row"><span>Доход с инвестиций на банк</span><b>${S.accr?S.rate+'% в месяц':'Выкл'}</b></div><div class="row"><span>Тема</span><b>${{auto:'Авто',light:'Светлая',dark:'Тёмная'}[S.theme]}</b></div><div class="row"><span>Уведомления</span><b>${S.notif?'Вкл':'Выкл'}</b></div><div class="row"><span>PIN</span><b>${S.pin?'Включён':'Нет'}</b></div>
  <div class="acts" style="flex-wrap:wrap"><button class="btn" data-a="settings">Изменить настройки</button><button class="btn g" data-a="backup">Экспорт / копия</button></div></div>
- <div class="card"><div class="mut">Суммы хранятся в исходной валюте операции, пересчёт идёт по приблизительным курсам: USD ${R.USD}, EUR ${R.EUR}, RUB ${R.RUB}, JPY ${R.JPY} ₸. Доход с инвестиций начисляется 1-го числа каждого месяца, когда приложение открыто (пропущенные месяцы досчитываются). Автопополнения тоже добавляются сами в свой день. Данные лежат в этом браузере.</div><div class="acts"><button class="btn g" data-a="reset">Демо-данные</button><button class="btn d" data-a="delacc">Удалить данные</button></div></div>`}
+ <div class="card"><div class="mut">Суммы хранятся в исходной валюте операции, пересчёт идёт по приблизительным курсам: USD ${R.USD}, EUR ${R.EUR}, RUB ${R.RUB}, JPY ${R.JPY} ₸. Доход с инвестиций начисляется 1-го числа каждого месяца, когда приложение открыто (пропущенные месяцы досчитываются). Автопополнения тоже добавляются сами в свой день. Данные лежат в этом браузере.</div><div class="acts"><button class="btn g" data-a="reset">Начальные данные</button><button class="btn d" data-a="delacc">Удалить данные</button></div></div>`}
 };
 function chart(){
  const ops=S.ops.filter(vis).sort((a,b)=>a.date.localeCompare(b.date)),s=stats();
