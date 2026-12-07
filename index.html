@@ -82,7 +82,8 @@ o('out',21000,'2026-12-07','Корректировка: сейчас 655 000 ₸
 recur:[{id:'r1',t:'bank',sub:B,amount:20000,cur:'KZT',day:1,start:'2026-12-08',p:'p1',last:null}],
 goals:[]}}
 let S;try{S=JSON.parse(localStorage.getItem('it4'))}catch(e){}
-S=S||seed();
+if(!S){S=seed();// перенос записей, добавленных вручную в прошлой версии
+ try{const o=JSON.parse(localStorage.getItem('it3')||'null');if(o&&o.ops)o.ops.filter(x=>!x.init&&!x.auto&&!x.rec).forEach(x=>S.ops.push(x))}catch(e){}}
 const save=()=>{try{localStorage.setItem('it4',JSON.stringify(S))}catch(e){}};
 let tab='home',range=0,hf='all',who='all',locked=!!S.pin;
 const sgn=o=>o.type==='out'?-1:1;
